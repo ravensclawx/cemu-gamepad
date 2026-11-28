@@ -7,6 +7,7 @@
 #include "input/api/Controller.h"
 
 class wxCheckBox;
+class wxStaticText;
 class wxInputDraw;
 
 class DefaultControllerSettings : public wxDialog
@@ -31,6 +32,7 @@ private:
 	wxSlider* m_rumble;
 
 	wxCheckBox* m_use_motion = nullptr;
+	wxStaticText* m_motion_status = nullptr; // (the real Wii U GamePad's gyroscope)
 
 	wxInputDraw* m_axis_draw, * m_rotation_draw, *m_trigger_draw;
 

@@ -13,6 +13,7 @@
 #include "wxgui/helpers/wxHelpers.h"
 #include "wxgui/components/wxInputDraw.h"
 #include "wxgui/input/InputAPIAddWindow.h"
+#include "input/api/WiiUGamePad/WiiUGamePadLink.h"
 
 
 DefaultControllerSettings::DefaultControllerSettings(wxWindow* parent, const wxPoint& position, std::shared_ptr<ControllerBase> controller)
@@ -50,6 +51,19 @@ DefaultControllerSettings::DefaultControllerSettings(wxWindow* parent, const wxP
 		m_rumble->Bind(wxEVT_SLIDER, &DefaultControllerSettings::on_rumble_change, this, wxID_ANY, wxID_ANY, new wxControlObject(text));
 
 		box_sizer->Add(rumbleSizer);
+
+		// the real Wii U GamePad: its gyroscope is measured against gravity once it has been moved around
+		if (m_controller->api() == InputAPI::WiiUGamePad)
+		{
+			auto* motionSizer = new wxBoxSizer(wxHORIZONTAL);
+			m_motion_status = new wxStaticText(box, wxID_ANY, wxEmptyString);
+			motionSizer->Add(m_motion_status, 1, wxALL | wxALIGN_CENTER_VERTICAL, 5);
+			auto* calibrate = new wxButton(box, wxID_ANY, _("Calibrate again"));
+			calibrate->SetToolTip(_("Forget the gyroscope's calibration. Turn the GamePad around in all directions for a few seconds to calibrate it again"));
+			calibrate->Bind(wxEVT_BUTTON, [](auto&) { WiiUGamePadLink::instance().ResetGyroCalibration(); });
+			motionSizer->Add(calibrate, 0, wxALL, 5);
+			box_sizer->Add(motionSizer, 0, wxEXPAND);
+		}
 
 		sizer->Add(box_sizer, 1, wxALL|wxEXPAND, 5);
 	}
@@ -235,6 +249,18 @@ void DefaultControllerSettings::update_settings()
 
 void DefaultControllerSettings::on_timer(wxTimerEvent& event)
 {
+	if (m_motion_status)
+	{
+		const wxString status = !m_controller->is_connected() ? _("Gyroscope: GamePad not connected")
+			: WiiUGamePadLink::instance().IsGyroCalibrated() ? _("Gyroscope: calibrated")
+			: _("Gyroscope: turn the GamePad around to calibrate it");
+		if (m_motion_status->GetLabel() != status)
+		{
+			m_motion_status->SetLabel(status);
+			Layout();
+		}
+	}
+
 	if (m_rumble_time.has_value() && std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - m_rumble_time.value()).count() > 500 )
 	{
 		m_controller->stop_rumble();
