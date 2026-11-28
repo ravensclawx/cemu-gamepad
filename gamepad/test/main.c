@@ -171,8 +171,8 @@ int main(int argc, char **argv)
         OSScreenPutFontEx(SCREEN_DRC, 0, 6, l);
         /* the mic's level as a bar, the touch as a square, the camera as a 160x120 grey picture */
         rect(20, 200, level * 400 / 32768, 16, 0x40ff4000);
-        if (s.tpNormal.touched)
-            rect(tp.x - 8, tp.y - 8, 16, 16, 0xffff0000);
+        if (s.tpNormal.touched) /* (the calibrated point is in 1280x720 units) */
+            rect(tp.x * 854 / 1280 - 8, tp.y * 480 / 720 - 8, 16, 16, 0xffff0000);
         if (camLast)
         {
             const uint8_t *y = (const uint8_t *)camLast;
