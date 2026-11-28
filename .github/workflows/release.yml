@@ -1,0 +1,78 @@
+name: Release
+
+# A version tag (v2.6-wup1: Cemu 2.6, the first wup-cemu of it) builds wup-cemu for Windows, macOS and Linux, as
+# Cemu's own releases are built (build.yml), and publishes them as a release: the files people download.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  packages: write # (vcpkg's binary cache, as build.yml uses it)
+
+jobs:
+  version:
+    runs-on: ubuntu-22.04
+    outputs:
+      major: ${{ steps.v.outputs.major }}
+      minor: ${{ steps.v.outputs.minor }}
+    steps:
+      - id: v
+        shell: bash
+        run: |
+          # v2.6-wup1 -> Cemu 2.6
+          V="${GITHUB_REF_NAME#v}"; V="${V%%-*}"
+          echo "major=${V%%.*}" >> $GITHUB_OUTPUT
+          echo "minor=${V#*.}" >> $GITHUB_OUTPUT
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+    with:
+      next_version_major: ${{ needs.version.outputs.major }}
+      next_version_minor: ${{ needs.version.outputs.minor }}
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download the builds
+        uses: actions/download-artifact@v8
+        with:
+          path: builds
+
+      - name: Name them for people
+        shell: bash
+        run: |
+          set -e
+          find builds -type f | sort
+          T="${GITHUB_REF_NAME}"
+          CEMU="${{ needs.version.outputs.major }}.${{ needs.version.outputs.minor }}"
+          mkdir -p dist
+          # Windows: Cemu.exe with Cemu's files beside it (bin/), as Cemu's own zip; and its installer
+          cp -R bin "wup-cemu-$T"
+          cp builds/cemu-bin-windows-x64/Cemu.exe "wup-cemu-$T/Cemu.exe"
+          zip -9 -q -r "dist/wup-cemu-$T-Windows-x64.zip" "wup-cemu-$T"
+          rm -r "wup-cemu-$T"
+          inst=$(find builds/cemu-installer-windows-x64 -name '*.exe' | head -1)
+          [ -n "$inst" ] && cp "$inst" "dist/wup-cemu-$T-Windows-x64-installer.exe"
+          # macOS: the disk images (Apple silicon and Intel)
+          for a in arm64 x86_64; do
+            [ -f "builds/cemu-bin-macos-$a/Cemu.dmg" ] && cp "builds/cemu-bin-macos-$a/Cemu.dmg" "dist/wup-cemu-$T-macOS-$a.dmg"
+          done
+          # Linux: the AppImages
+          for a in x64 arm; do
+            img=$(find "builds/cemu-appimage-$a" -name '*.AppImage' 2>/dev/null | head -1)
+            [ -n "$img" ] && cp "$img" "dist/wup-cemu-$T-Linux-$a.AppImage"
+          done
+          ls -la dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --title "wup-cemu ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md

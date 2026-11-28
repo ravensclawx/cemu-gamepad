@@ -1,3 +1,35 @@
+# wup-cemu
+
+**Cemu with the real Wii U GamePad as the emulated GamePad.** No Wii U needed.
+
+The emulated GamePad's screen and sound go to a Wii U GamePad running
+[wup-homebrew](https://github.com/ravensclawx/wup-homebrew), over Wi-Fi, and everything on the GamePad comes back to
+the game: its buttons and sticks, the touch screen, motion (accelerometer and gyroscope), rumble, the microphone and
+the camera. Home goes back to the Homebrew Menu.
+
+- **Download:** [Releases](https://github.com/ravensclawx/wup-cemu/releases): Windows, macOS, Linux.
+- **On the GamePad:** get **Cemu** from the Homebrew Menu's App Store (+) and open it. The two find each other on the
+  network by themselves, and pair only with each other.
+- **Controls:** when the GamePad connects it becomes player 1's GamePad if the input settings have none set up;
+  otherwise add it in Input settings (API **WiiUGamePad**: every button maps itself). TV shows the GamePad's screen
+  on the computer while held.
+- **Sound and microphone:** General settings › Audio › Gamepad and Microphone: **Wii U GamePad** (the default for new
+  settings).
+- **Motion:** turn the GamePad around in all directions for a few seconds the first time: its gyroscope calibrates
+  itself against gravity and Cemu keeps that (Input settings › the GamePad's Settings: *Calibrate again*).
+- **Camera:** games that use the GamePad's camera see it.
+
+How it is made: `src/input/api/WiiUGamePad` (the link to the GamePad, its controls, motion and camera decoder),
+`src/Cafe/HW/Latte/Core/LatteWiiUGamePad.cpp` (the GamePad's picture, read back from the GPU with Vulkan, OpenGL or
+Metal), `src/audio/WiiUGamePad*` (its speakers and microphone), `dependencies/wupstream` (the stream: H.264 for the
+GamePad's decoder with x264, from `dependencies/vcpkg_overlay_ports/x264`), `gamepad/` (the GamePad app, and
+`gamepad/test`, a Wii U program that shows what the emulated GamePad gets). This is a fork of Cemu, not made by the
+Cemu team: bugs with the GamePad belong here.
+
+Not yet: graphic packs that change the GamePad's resolution (set it back to 854x480 to see the picture on the GamePad).
+
+---
+
 # **Cemu - Wii U emulator**
 
 [![Build Process](https://github.com/cemu-project/Cemu/actions/workflows/build.yml/badge.svg)](https://github.com/cemu-project/Cemu/actions/workflows/build.yml)
