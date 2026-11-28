@@ -1,5 +1,6 @@
 #include "input/emulated/VPADController.h"
 #include "input/api/Controller.h"
+#include "input/api/WiiUGamePad/WiiUGamePadController.h"
 #ifdef HAS_SDL
 #include "input/api/SDL/SDLController.h"
 #endif
@@ -638,6 +639,47 @@ bool VPADController::set_default_mapping(const std::shared_ptr<ControllerBase>& 
 		break;
 	}
 #endif
+	case InputAPI::WiiUGamePad:
+	{
+		// the real Wii U GamePad: every button its own; TV shows the GamePad's screen on the TV while held
+		mapping =
+		{
+			{kButtonId_A, kButton0},
+			{kButtonId_B, kButton1},
+			{kButtonId_X, kButton2},
+			{kButtonId_Y, kButton3},
+
+			{kButtonId_L, kButton4},
+			{kButtonId_R, kButton5},
+			{kButtonId_ZL, kButtonZL},
+			{kButtonId_ZR, kButtonZR},
+
+			{kButtonId_Plus, kButton6},
+			{kButtonId_Minus, kButton7},
+			{kButtonId_Home, kButton8},
+
+			{kButtonId_Up, kButtonUp},
+			{kButtonId_Down, kButtonDown},
+			{kButtonId_Left, kButtonLeft},
+			{kButtonId_Right, kButtonRight},
+
+			{kButtonId_StickL, kButton9},
+			{kButtonId_StickR, kButton10},
+
+			{kButtonId_StickL_Up, kAxisYP},
+			{kButtonId_StickL_Down, kAxisYN},
+			{kButtonId_StickL_Left, kAxisXN},
+			{kButtonId_StickL_Right, kAxisXP},
+
+			{kButtonId_StickR_Up, kRotationYP},
+			{kButtonId_StickR_Down, kRotationYN},
+			{kButtonId_StickR_Left, kRotationXN},
+			{kButtonId_StickR_Right, kRotationXP},
+
+			{kButtonId_Screen, kButton11},
+		};
+		break;
+	}
 	case InputAPI::XInput:
 	{
 		mapping =

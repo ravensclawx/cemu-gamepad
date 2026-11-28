@@ -16,6 +16,7 @@
 #include "input/api/Keyboard/KeyboardControllerProvider.h"
 #include "input/api/DSU/DSUControllerProvider.h"
 #include "input/api/GameCube/GameCubeControllerProvider.h"
+#include "input/api/WiiUGamePad/WiiUGamePadControllerProvider.h"
 
 #include "config/ActiveSettings.h"
 #include "input/ControllerFactory.h"
@@ -62,6 +63,9 @@ InputManager::InputManager()
 #endif
 #if HAS_WIIMOTE
 	create_provider<WiimoteControllerProvider>();
+#endif
+#if HAS_WIIU_GAMEPAD
+	create_provider<WiiUGamePadControllerProvider>();
 #endif
 
 	m_update_thread_shutdown.store(false);

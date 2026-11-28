@@ -490,8 +490,8 @@ struct CemuConfig
 	sint32 audio_api = 0;
 	sint32 audio_delay = 2;
 	AudioChannels tv_channels = kStereo, pad_channels = kStereo, input_channels = kMono;
-	sint32 tv_volume = 50, pad_volume = 0, input_volume = 50, portal_volume = 50;
-	std::wstring tv_device{ L"default" }, pad_device, input_device, portal_device;
+	sint32 tv_volume = 50, pad_volume = 100, input_volume = 100, portal_volume = 50; // (pad: the real Wii U GamePad's speakers by default, at its own volume)
+	std::wstring tv_device{ L"default" }, pad_device{ L"WiiUGamePad" }, input_device{ L"WiiUGamePad" }, portal_device; // (pad and input: the real Wii U GamePad, audio/WiiUGamePadAPI.h)
 
 	// account
 	struct
@@ -508,6 +508,13 @@ struct CemuConfig
 		ConfigValue<std::string> host{"127.0.0.1"};
 		ConfigValue<uint16> port{ 26760 };
 	}dsu_client{};
+
+	// the real Wii U GamePad (input/api/WiiUGamePad): its gyroscope's mapping, measured against gravity (nine numbers,
+	// raw gyro to rad/s; empty: not measured yet)
+	struct
+	{
+		ConfigValue<std::string> gyro_calibration{""};
+	}wiiu_gamepad{};
 
 	// debug
 	ConfigValueBounds<CrashDump> crash_dump{ CrashDump::Disabled };

@@ -65,5 +65,7 @@
 			<string>Viewer</string>
 		</dict>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Cemu finds your Wii U GamePad on the local network, to use it as the emulated GamePad.</string>
 </dict>
 </plist>

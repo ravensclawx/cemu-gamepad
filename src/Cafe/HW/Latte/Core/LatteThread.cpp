@@ -57,6 +57,7 @@ void LatteHandleOSScreen_prepareTextures()
 }
 
 void LatteRenderTarget_copyToBackbuffer(LatteTextureView* textureView, bool isPadView);
+void LatteWiiUGamePad_CaptureDRC(LatteTextureView* textureView); // LatteWiiUGamePad.cpp
 
 bool LatteHandleOSScreen_TV()
 {
@@ -96,7 +97,8 @@ bool LatteHandleOSScreen_DRC()
 
 	LatteTexture_ReloadData(osScreenDRCTex[bufferIndexDRC]->baseTexture);
 
-	// GamePad screen
+	// GamePad screen (and the real Wii U GamePad's, when one is connected)
+	LatteWiiUGamePad_CaptureDRC(osScreenDRCTex[bufferIndexDRC]->baseTexture->baseView);
 	LatteRenderTarget_copyToBackbuffer(osScreenDRCTex[bufferIndexDRC]->baseTexture->baseView, true);
 
 	if (LatteGPUState.osScreen.screen[1].flipExecuteCount != LatteGPUState.osScreen.screen[1].flipRequestCount)

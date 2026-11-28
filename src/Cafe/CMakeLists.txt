@@ -118,6 +118,7 @@ add_library(CemuCafe
   HW/Latte/Core/LatteQuery.cpp
   HW/Latte/Core/LatteQueryObject.h
   HW/Latte/Core/LatteRenderTarget.cpp
+  HW/Latte/Core/LatteWiiUGamePad.cpp
   HW/Latte/Core/LatteRingBuffer.cpp
   HW/Latte/Core/LatteRingBuffer.h
   HW/Latte/Core/LatteShaderAssembly.h

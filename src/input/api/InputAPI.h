@@ -13,6 +13,7 @@ namespace InputAPI
 		DSUClient,
 		GameCube,
 		Wiimote,
+		WiiUGamePad, // the real Wii U GamePad, over Wi-Fi (WiiUGamePad/)
 
 		WGIGamepad,
 		WGIRawController,
@@ -42,6 +43,8 @@ namespace InputAPI
 			return "WGIRawController";
 		case SDLController:
 			return "SDLController";
+		case WiiUGamePad:
+			return "WiiUGamePad";
 		default:
 			break;
 		}
@@ -65,6 +68,8 @@ namespace InputAPI
 			return DSUClient;
 		else if (str == to_string(SDLController))
 			return SDLController;
+		else if (str == to_string(WiiUGamePad))
+			return WiiUGamePad;
 		else if (str == "DSU") // legacy
 			return DSUClient;
 		

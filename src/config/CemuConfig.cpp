@@ -202,8 +202,8 @@ XMLConfigParser CemuConfig::Load(XMLConfigParser& parser)
 	pad_channels = audio.get("PadChannels", kStereo);
 	input_channels = audio.get("InputChannels", kMono);
 	tv_volume = audio.get("TVVolume", 20);
-	pad_volume = audio.get("PadVolume", 0);
-	input_volume = audio.get("InputVolume", 20);
+	pad_volume = audio.get("PadVolume", 100);
+	input_volume = audio.get("InputVolume", 100);
 	portal_volume = audio.get("PortalVolume", 20);
 
 	const auto tv = audio.get("TVDevice", "");
@@ -216,7 +216,7 @@ XMLConfigParser CemuConfig::Load(XMLConfigParser& parser)
 		cemuLog_log(LogType::Force, "config load error: can't load tv device: {}", tv);
 	}
 
-	const auto pad = audio.get("PadDevice", "");
+	const auto pad = audio.get("PadDevice", "WiiUGamePad"); // (new settings: the real Wii U GamePad's speakers)
 	try
 	{
 		pad_device = boost::nowide::widen(pad);
@@ -226,7 +226,7 @@ XMLConfigParser CemuConfig::Load(XMLConfigParser& parser)
 		cemuLog_log(LogType::Force, "config load error: can't load pad device: {}", pad);
 	}
 
-	const auto input_device_name = audio.get("InputDevice", "");
+	const auto input_device_name = audio.get("InputDevice", "WiiUGamePad"); // (new settings: its microphone)
 	try
 	{
 		input_device = boost::nowide::widen(input_device_name);
@@ -283,6 +283,8 @@ XMLConfigParser CemuConfig::Load(XMLConfigParser& parser)
 	auto dsuc = input.get("DSUC");
 	dsu_client.host = dsuc.get_attribute("host", dsu_client.host);
 	dsu_client.port = dsuc.get_attribute("port", dsu_client.port);
+	auto wiiuGamePad = input.get("WiiUGamePad");
+	wiiu_gamepad.gyro_calibration = wiiuGamePad.get("GyroCalibration", wiiu_gamepad.gyro_calibration.GetValue());
 
 	// emulatedusbdevices
 	auto usbdevices = parser.get("EmulatedUsbDevices");
@@ -448,6 +450,8 @@ XMLConfigParser CemuConfig::Save(XMLConfigParser& parser)
 	auto dsuc = input.set("DSUC");
 	dsuc.set_attribute("host", dsu_client.host);
 	dsuc.set_attribute("port", dsu_client.port);
+	auto wiiuGamePad = input.set("WiiUGamePad");
+	wiiuGamePad.set("GyroCalibration", wiiu_gamepad.gyro_calibration.GetValue().c_str());
 
 	// emulated usb devices
 	auto usbdevices = config.set("EmulatedUsbDevices");

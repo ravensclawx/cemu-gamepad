@@ -19,6 +19,17 @@ add_library(CemuInput
 	api/Keyboard/KeyboardControllerProvider.cpp
 	api/Keyboard/KeyboardController.cpp
 	api/Keyboard/KeyboardController.h
+	api/WiiUGamePad/WiiUGamePadCamera.cpp
+	api/WiiUGamePad/WiiUGamePadCamera.h
+	api/WiiUGamePad/WiiUGamePadController.cpp
+	api/WiiUGamePad/WiiUGamePadController.h
+	api/WiiUGamePad/WiiUGamePadControllerProvider.cpp
+	api/WiiUGamePad/WiiUGamePadControllerProvider.h
+	api/WiiUGamePad/WiiUGamePadLink.cpp
+	api/WiiUGamePad/WiiUGamePadLink.h
+	api/WiiUGamePad/WiiUGamePadMotion.cpp
+	api/WiiUGamePad/WiiUGamePadMotion.h
+	api/WiiUGamePad/WiiUGamePadSplash.h
 	emulated/ProController.cpp
 	emulated/EmulatedController.h
 	emulated/EmulatedController.cpp
@@ -102,6 +113,9 @@ target_include_directories(CemuInput PUBLIC "../")
 target_link_libraries(CemuInput PRIVATE
 	CemuCommon
 	CemuGui
+	wupstream # the real Wii U GamePad (api/WiiUGamePad)
+	ih264d # (its camera)
+	PNG::PNG
 )
 
 if (ENABLE_BLUEZ)
