@@ -6,6 +6,7 @@
 #include "Cafe/OS/libs/coreinit/coreinit_Time.h"
 #include "Cafe/HW/Espresso/PPCCallback.h"
 #include "Common/CafeStaticVar.h"
+#include "input/api/WiiUGamePad/WiiUGamePadLink.h"
 
 namespace camera
 {
@@ -32,13 +33,54 @@ namespace camera
 	{
 		/* +0x00 */ uint32be surfaceSize;
 		/* +0x04 */ MEMPTR<void> surfacePtr;
-		/* +0x08 */ uint32be ukn08;
-		/* +0x0C */ uint32be ukn0C;
-		/* +0x10 */ uint32be ukn10;
-		/* +0x14 */ uint32be ukn14;
-		/* +0x18 */ uint32be ukn18;
-		/* +0x1C */ uint32be ukn1C;
+		/* +0x08 */ uint32be height; // (as wut's CAMSurface names these: height, width, pitch, alignment, tile mode, pixel format)
+		/* +0x0C */ uint32be width;
+		/* +0x10 */ uint32be pitch;
+		/* +0x14 */ uint32be alignment;
+		/* +0x18 */ uint32be tileMode;
+		/* +0x1C */ uint32be pixelFormat;
 	};
+
+	// The camera's picture (NV12: the luma rows, then the chroma rows interleaved U,V at half height; wut documents
+	// 640x480 with a pitch of 768) from the real Wii U GamePad's camera, when one is connected (input/api/WiiUGamePad)
+	void FillSurfaceFromGamePadCamera(const CAMTargetSurface& surface)
+	{
+		auto& link = WiiUGamePadLink::instance();
+		if (!link.IsConnected())
+			return;
+		static std::vector<uint8> s_picture;
+		uint32 srcWidth, srcHeight;
+		uint64 serial;
+		if (!link.GetCameraPicture(s_picture, srcWidth, srcHeight, serial) || srcWidth == 0 || srcHeight == 0)
+			return;
+		const uint32 width = surface.width != 0 ? (uint32)surface.width : 640;
+		const uint32 height = surface.height != 0 ? (uint32)surface.height : 480;
+		const uint32 pitch = surface.pitch != 0 ? (uint32)surface.pitch : 768;
+		if ((uint64)pitch * height * 3 / 2 > surface.surfaceSize || pitch < width)
+			return;
+		uint8* dst = (uint8*)surface.surfacePtr.GetPtr();
+		if (!dst)
+			return;
+		const uint8* srcY = s_picture.data();
+		const uint8* srcUV = s_picture.data() + srcWidth * srcHeight;
+		for (uint32 y = 0; y < height; y++)
+		{
+			const uint32 sy = y * srcHeight / height;
+			for (uint32 x = 0; x < width; x++)
+				dst[y * pitch + x] = srcY[sy * srcWidth + x * srcWidth / width];
+		}
+		uint8* dstUV = dst + pitch * height;
+		for (uint32 y = 0; y < height / 2; y++)
+		{
+			const uint32 sy = y * (srcHeight / 2) / (height / 2);
+			for (uint32 x = 0; x < width / 2; x++)
+			{
+				const uint32 sx = x * (srcWidth / 2) / (width / 2);
+				dstUV[y * pitch + x * 2 + 0] = srcUV[sy * srcWidth + sx * 2 + 0];
+				dstUV[y * pitch + x * 2 + 1] = srcUV[sy * srcWidth + sx * 2 + 1];
+			}
+		}
+	}
 
 	struct CAMCallbackParam 
 	{
@@ -92,6 +134,7 @@ namespace camera
 				return false;
 			isOpen = true;
 			g_activeCameraInstances.push_back(this);
+			WiiUGamePadLink::instance().SetCameraWanted(true);
 			return true;
 		}
 
@@ -101,6 +144,8 @@ namespace camera
 				return false;
 			isOpen = false;
 			vectorRemoveByValue(g_activeCameraInstances, this);
+			if (g_activeCameraInstances.empty())
+				WiiUGamePadLink::instance().SetCameraWanted(false);
 			return true;
 		}
 
@@ -167,6 +212,7 @@ namespace camera
 			if (camInstance->queue_targetSurfaces.empty())
 				continue;
 			auto& targetSurface = camInstance->queue_targetSurfaces.front();
+			FillSurfaceFromGamePadCamera(targetSurface);
 			g_cameraHandlerParam->type = 0;
 			g_cameraHandlerParam->field1 = targetSurface.surfacePtr.GetMPTR();
 			g_cameraHandlerParam->field2 = targetSurface.surfaceSize;
