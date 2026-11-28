@@ -19,7 +19,7 @@ namespace
 	{
 		std::vector<std::vector<uint8>> frames;
 		const char* path = getenv("WIIU_GAMEPAD_CAMERA_FILE");
-		if (!path)
+		if (!path || !*path)
 			return frames;
 		std::ifstream file(path, std::ios::binary);
 		std::vector<uint8> data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
@@ -64,7 +64,12 @@ void WiiUGamePadLink::Start()
 	// the gyroscope's calibration from a GamePad seen before
 	const std::string saved = GetConfig().wiiu_gamepad.gyro_calibration.GetValue();
 	WiiUGamePadMotion::GyroCalibration c;
-	if (sscanf(saved.c_str(), "%f %f %f %f %f %f %f %f %f", &c.m[0], &c.m[1], &c.m[2], &c.m[3], &c.m[4], &c.m[5], &c.m[6], &c.m[7], &c.m[8]) == 9)
+	std::istringstream in(saved);
+	in.imbue(std::locale::classic()); // (as fmt wrote it: a point, whatever the system's locale)
+	int n = 0;
+	while (n < 9 && in >> c.m[n])
+		n++;
+	if (n == 9)
 	{
 		c.valid = true;
 		m_motion.SetCalibration(c);

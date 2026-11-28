@@ -3,6 +3,7 @@
 # (dependencies/vcpkg_overlay_ports/x264).
 add_library(wupstream STATIC wupstream.c wupstream.h)
 target_include_directories(wupstream PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+set_property(TARGET wupstream PROPERTY C_STANDARD 11) # (MSVC: C99's initializers and declarations)
 
 find_path(X264_INCLUDE_DIR x264.h REQUIRED)
 find_library(X264_LIBRARY NAMES x264 libx264 REQUIRED)
