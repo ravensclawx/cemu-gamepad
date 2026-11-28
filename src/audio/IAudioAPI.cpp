@@ -6,6 +6,7 @@
 #include "DirectSoundAPI.h"
 #endif
 #include "config/CemuConfig.h"
+#include "WiiUGamePadAPI.h"
 #if HAS_CUBEB
 #include "CubebAPI.h"
 #endif
@@ -116,6 +117,14 @@ AudioAPIPtr IAudioAPI::CreateDeviceFromConfig(AudioType type, sint32 rate, sint3
 	if (selectedDevice.empty())
 		return {};
 
+	// the real Wii U GamePad's speakers, whichever API plays the rest
+	if (selectedDevice == WiiUGamePadAPI::kIdentifier)
+	{
+		audioAPIDev = std::make_unique<WiiUGamePadAPI>(rate, channels, samples_per_block, bits_per_sample);
+		audioAPIDev->SetVolume(GetVolumeFromType(type));
+		return audioAPIDev;
+	}
+
 	IAudioAPI::DeviceDescriptionPtr device_description;
 	if (IAudioAPI::IsAudioAPIAvailable(audio_api))
 	{
@@ -135,6 +144,10 @@ AudioAPIPtr IAudioAPI::CreateDeviceFromConfig(AudioType type, sint32 rate, sint3
 
 AudioAPIPtr IAudioAPI::CreateDevice(AudioAPI api, const DeviceDescriptionPtr& device, sint32 samplerate, sint32 channels, sint32 samples_per_block, sint32 bits_per_sample)
 {
+	// the real Wii U GamePad's speakers: a device of every API
+	if (device && device->GetIdentifier() == WiiUGamePadAPI::kIdentifier)
+		return std::make_unique<WiiUGamePadAPI>(samplerate, channels, samples_per_block, bits_per_sample);
+
 	if (!IsAudioAPIAvailable(api))
 		return {};
 

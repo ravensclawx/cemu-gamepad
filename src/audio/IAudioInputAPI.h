@@ -29,6 +29,7 @@ public:
 	enum AudioInputAPI
 	{
 		Cubeb,
+		WiiUGamePad, // the real Wii U GamePad's microphone (WiiUGamePadInputAPI.h): a device, not an API to choose
 
 		AudioInputAPIEnd,
 	};

@@ -26,6 +26,8 @@
 #include "audio/CubebAPI.h"
 
 #include "audio/IAudioInputAPI.h"
+#include "audio/WiiUGamePadAPI.h"
+#include "audio/WiiUGamePadInputAPI.h"
 
 #ifdef ENABLE_VULKAN
 #include "Cafe/HW/Latte/Renderer/Vulkan/VulkanAPI.h"
@@ -1436,6 +1438,12 @@ void GeneralSettings2::UpdateAudioDeviceList()
 	m_pad_device->Append(_("Disabled"));
 	m_input_device->Append(_("Disabled"));
 	m_portal_device->Append(_("Disabled"));
+
+	// the real Wii U GamePad's speakers and microphone, whatever the API
+	const auto wiiu_gamepad = WiiUGamePadAPI::GetDeviceDescription();
+	m_pad_device->Append(wiiu_gamepad->GetName(), new wxDeviceDescription(wiiu_gamepad));
+	const auto wiiu_gamepad_mic = WiiUGamePadInputAPI::GetDeviceDescription();
+	m_input_device->Append(wiiu_gamepad_mic->GetName(), new wxInputDeviceDescription(wiiu_gamepad_mic));
 
 	const auto audio_api = (IAudioAPI::AudioAPI)GetConfig().audio_api;
 	const auto devices = IAudioAPI::GetDevices(audio_api);

@@ -1,6 +1,7 @@
 #include "Cafe/OS/common/OSCommon.h"
 #include "input/InputManager.h"
 #include "audio/IAudioInputAPI.h"
+#include "audio/WiiUGamePadInputAPI.h"
 #include "config/CemuConfig.h"
 
 enum class MIC_RESULT
@@ -147,6 +148,12 @@ void micExport_MICInit(PPCInterpreter_t* hCPU)
 	const auto audio_api = IAudioInputAPI::Cubeb; // change this if more input apis get implemented
 
 	std::unique_lock lock(g_audioInputMutex);
+	if (!g_inputAudio && config.input_device == WiiUGamePadInputAPI::kIdentifier)
+	{
+		// the real Wii U GamePad's microphone
+		g_inputAudio = std::make_unique<WiiUGamePadInputAPI>(MIC_SAMPLERATE, 1, MIC_SAMPLES_PER_3MS_32KHZ, 16);
+		g_inputAudio->SetVolume(config.input_volume);
+	}
 	if (!g_inputAudio)
 	{
 		IAudioInputAPI::DeviceDescriptionPtr device_description;

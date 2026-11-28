@@ -2,6 +2,10 @@ add_library(CemuAudio
 	IAudioAPI.cpp
 	IAudioAPI.h
 	IAudioInputAPI.cpp
+	WiiUGamePadAPI.cpp
+	WiiUGamePadAPI.h
+	WiiUGamePadInputAPI.cpp
+	WiiUGamePadInputAPI.h
 	IAudioInputAPI.h
 )
 

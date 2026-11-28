@@ -45,6 +45,7 @@ public:
 		XAudio27,
 		XAudio2,
 		Cubeb,
+		WiiUGamePad, // the real Wii U GamePad's speakers (WiiUGamePadAPI.h): a Gamepad device, not an API to choose
 
 		AudioAPIEnd,
 	};

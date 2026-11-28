@@ -1,4 +1,5 @@
 #include "IAudioInputAPI.h"
+#include "WiiUGamePadInputAPI.h"
 #if HAS_CUBEB
 #include "CubebInputAPI.h"
 #endif
@@ -38,6 +39,10 @@ bool IAudioInputAPI::IsAudioInputAPIAvailable(AudioInputAPI api)
 
 AudioInputAPIPtr IAudioInputAPI::CreateDevice(AudioInputAPI api, const DeviceDescriptionPtr& device, sint32 samplerate, sint32 channels, sint32 samples_per_block, sint32 bits_per_sample)
 {
+	// the real Wii U GamePad's microphone: a device of every API
+	if (device && device->GetIdentifier() == WiiUGamePadInputAPI::kIdentifier)
+		return std::make_unique<WiiUGamePadInputAPI>(samplerate, channels, samples_per_block, bits_per_sample);
+
 	if (!IsAudioInputAPIAvailable(api))
 		return {};
 
