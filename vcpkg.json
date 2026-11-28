@@ -64,7 +64,12 @@
         "zip"
       ]
     },
-    "libusb"
+    "libusb",
+    "x264",
+    {
+      "name": "pthreads",
+      "platform": "windows"
+    }
   ],
   "overrides": [
     {

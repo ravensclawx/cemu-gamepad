@@ -257,6 +257,7 @@ if (ENABLE_CUBEB)
 endif()
 
 add_subdirectory("dependencies/ih264d" EXCLUDE_FROM_ALL)
+add_subdirectory("dependencies/wupstream" EXCLUDE_FROM_ALL) # the real Wii U GamePad (src/input/api/WiiUGamePad)
 
 if (CMAKE_OSX_ARCHITECTURES)
 	set(CEMU_ARCHITECTURE ${CMAKE_OSX_ARCHITECTURES})
