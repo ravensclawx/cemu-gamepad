@@ -17,6 +17,7 @@ namespace
 		uint32 width;
 		uint32 height;
 		WiiUGamePadLink::PixelFormat format;
+		WiiUGamePadLink::Transfer transfer;
 	};
 	std::deque<PendingReadback> s_pending;
 	constexpr size_t kMaxPending = 3;
@@ -30,7 +31,7 @@ namespace
 			s_pending.pop_front();
 			const bool newest = s_pending.empty() || !s_pending.front().info->IsFinished();
 			if (newest && link.WantsFrames() && p.info->m_rowPitch != 0)
-				link.PushFrame(p.info->GetData(), p.width, p.height, p.info->m_rowPitch, p.format);
+				link.PushFrame(p.info->GetData(), p.width, p.height, p.info->m_rowPitch, p.format, p.transfer);
 			p.info->ReleaseData();
 			delete p.info;
 		}
@@ -74,10 +75,26 @@ void LatteWiiUGamePad_CaptureDRC(LatteTextureView* textureView)
 		return;
 	}
 
+	// as Cemu's output shader shows it (RendererOuputShader: applySRGBEncoding): the copy holds the buffer's bytes; an
+	// sRGB buffer's are encoded already, and the scan buffer's format says whether the screen gets encoded values. Games
+	// that render linear into a plain buffer and scan out as sRGB looked dark on the GamePad without this
+	const bool bufferSRGB = HAS_FLAG(textureView->format, Latte::E_GX2SURFFMT::FMT_BIT_SRGB);
+	const bool scanSRGB = LatteGPUState.drcBufferUsesSRGB;
+	const WiiUGamePadLink::Transfer transfer = bufferSRGB == scanSRGB ? WiiUGamePadLink::Transfer::None
+											 : scanSRGB					? WiiUGamePadLink::Transfer::EncodeSRGB
+																		: WiiUGamePadLink::Transfer::DecodeSRGB;
+	static int s_lastTransfer = -1;
+	if ((int)transfer != s_lastTransfer)
+	{
+		s_lastTransfer = (int)transfer;
+		static const char* const kNames[] = {"as it is", "sRGB-encoded", "sRGB-decoded"};
+		cemuLog_log(LogType::Force, "Wii U GamePad: the picture is sent {} (its buffer {}, the scan buffer {})", kNames[(int)transfer], bufferSRGB ? "sRGB" : "linear", scanSRGB ? "sRGB" : "linear");
+	}
+
 	LatteTexture_UpdateDataToLatest(textureView->baseTexture);
 	LatteTextureReadbackInfo* info = g_renderer->texture_createReadback(textureView);
 	if (!info)
 		return;
 	info->StartTransfer(); // (Metal sets the row pitch here)
-	s_pending.push_back({info, (uint32)textureView->baseTexture->width, (uint32)textureView->baseTexture->height, format});
+	s_pending.push_back({info, (uint32)textureView->baseTexture->width, (uint32)textureView->baseTexture->height, format, transfer});
 }

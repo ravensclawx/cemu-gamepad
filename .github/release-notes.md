@@ -1,6 +1,10 @@
-**Cemu with the real Wii U GamePad as the emulated GamePad.** Its screen, its sound, its buttons and sticks, the touch screen, motion, rumble, the microphone and the camera: over Wi-Fi, no Wii U needed.
+**Cemu with the real Wii U GamePad as the emulated GamePad.** Its screen, its sound, its buttons and sticks, the touch screen, motion, rumble, the microphone, the camera and now **NFC**: over Wi-Fi, no Wii U needed.
 
-1. On the GamePad (with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.1 or later): get **Cemu** from the Homebrew Menu's App Store (+) and open it.
+**New in this release:**
+- **amiibo:** put an amiibo on the GamePad's NFC touchpoint and the game sees it, as with a real Wii U. Needs wup-homebrew 2.2 and the Cemu app 1.1 from the App Store.
+- **The GamePad's picture is no longer too dark** in games that send it as sRGB (Super Mario Maker, for one).
+
+1. On the GamePad (with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.2 or later for amiibo): get **Cemu** from the Homebrew Menu's App Store (+) and open it.
 2. On your computer, on the same network: download wup-cemu below for your system and open it. The two find each other by themselves.
 3. Load a game. The GamePad's screen and sound are on the GamePad; play with it as on a Wii U.
 

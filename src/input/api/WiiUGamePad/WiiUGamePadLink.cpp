@@ -2,6 +2,7 @@
 #include "input/api/WiiUGamePad/WiiUGamePadSplash.h"
 #include "Cafe/CafeSystem.h"
 #include "config/CemuConfig.h"
+#include "Cafe/OS/libs/nfc/nfc.h"
 
 #include <wupstream.h>
 #include <png.h>
@@ -54,6 +55,32 @@ namespace
 	{
 		const uint32 r = (p >> 2) & 0xFF, g = (p >> 12) & 0xFF, b = (p >> 22) & 0xFF;
 		return r | g << 8 | b << 16 | 0xFF000000u;
+	}
+
+	// the sRGB transfer function (IEC 61966-2-1), as Cemu's output shader applies it, as tables: 8-bit and 10-bit
+	// components in, 8-bit out
+	struct TransferTables
+	{
+		uint8 from8[256];
+		uint8 from10[1024];
+	};
+	const TransferTables& GetTransferTables(WiiUGamePadLink::Transfer t)
+	{
+		static TransferTables tables[3];
+		static std::once_flag once;
+		std::call_once(once, [] {
+			auto encode = [](double v) { return v <= 0.0031308 ? v * 12.92 : 1.055 * std::pow(v, 1.0 / 2.4) - 0.055; };
+			auto decode = [](double v) { return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
+			for (int k = 0; k < 3; k++)
+			{
+				auto f = [&](double v) { return k == 1 ? encode(v) : k == 2 ? decode(v) : v; };
+				for (int i = 0; i < 256; i++)
+					tables[k].from8[i] = (uint8)std::clamp((int)std::lround(f(i / 255.0) * 255.0), 0, 255);
+				for (int i = 0; i < 1024; i++)
+					tables[k].from10[i] = (uint8)std::clamp((int)std::lround(f(i / 1023.0) * 255.0), 0, 255);
+			}
+		});
+		return tables[(int)t];
 	}
 } // namespace
 
@@ -121,7 +148,7 @@ void WiiUGamePadLink::SaveCalibration()
 	GetConfigHandle().Save();
 }
 
-void WiiUGamePadLink::PushFrame(const uint8* pixels, uint32 width, uint32 height, uint32 pitch, PixelFormat format)
+void WiiUGamePadLink::PushFrame(const uint8* pixels, uint32 width, uint32 height, uint32 pitch, PixelFormat format, Transfer transfer)
 {
 	if (!m_connected || !pixels || width == 0 || height == 0)
 		return;
@@ -133,6 +160,7 @@ void WiiUGamePadLink::PushFrame(const uint8* pixels, uint32 width, uint32 height
 		m_frameHeight = height;
 		m_framePitch = pitch;
 		m_frameFormat = format;
+		m_frameTransfer = transfer;
 		m_frameFresh = true;
 	}
 	m_frameReady.notify_one();
@@ -195,19 +223,25 @@ void WiiUGamePadLink::DrawSplash(std::vector<uint32>& canvas)
 }
 
 // the emulated GamePad's picture on the GamePad: as large as fits, its shape kept (a GamePad screen is 854x480 already)
-void WiiUGamePadLink::Compose(std::vector<uint32>& canvas, const std::vector<uint8>& frame, uint32 w, uint32 h, uint32 pitch, PixelFormat format)
+void WiiUGamePadLink::Compose(std::vector<uint32>& canvas, const std::vector<uint8>& frame, uint32 w, uint32 h, uint32 pitch, PixelFormat format, Transfer transfer)
 {
 	const bool tenBit = format == PixelFormat::RGB10A2;
+	const bool plain = transfer == Transfer::None;
+	const TransferTables& t = GetTransferTables(transfer);
 	auto pixel = [&](uint32 x, uint32 y) -> uint32 {
 		const uint32 p = *(const uint32*)(frame.data() + (size_t)y * pitch + x * 4);
-		return tenBit ? Rgb10a2ToRgba8(p) : (p | 0xFF000000u);
+		if (plain)
+			return tenBit ? Rgb10a2ToRgba8(p) : (p | 0xFF000000u);
+		if (tenBit)
+			return t.from10[p & 0x3FF] | (uint32)t.from10[(p >> 10) & 0x3FF] << 8 | (uint32)t.from10[(p >> 20) & 0x3FF] << 16 | 0xFF000000u;
+		return t.from8[p & 0xFF] | (uint32)t.from8[(p >> 8) & 0xFF] << 8 | (uint32)t.from8[(p >> 16) & 0xFF] << 16 | 0xFF000000u;
 	};
 	if (w == kWidth && h == kHeight)
 	{
 		for (uint32 y = 0; y < kHeight; y++)
 		{
 			uint32* out = &canvas[y * kWidth];
-			if (!tenBit)
+			if (!tenBit && plain)
 			{
 				memcpy(out, frame.data() + (size_t)y * pitch, kWidth * 4);
 				continue;
@@ -235,6 +269,7 @@ void WiiUGamePadLink::InputThread(wupstream* pad)
 {
 	SetThreadName("WiiUGamePadInput");
 	uint16 lastSeq = 0;
+	uint32 lastNfc = 0;
 	bool first = true;
 	auto lastReport = std::chrono::steady_clock::now();
 	while (m_connected && !m_quit)
@@ -270,6 +305,26 @@ void WiiUGamePadLink::InputThread(wupstream* pad)
 				m_state.motion = m_motion.GetSample();
 			}
 		}
+		// NFC: the GamePad's own reader, while a game runs. A tag put down is touched to the game as Cemu's "Scan NFC
+		// tag from file" does it: an amiibo's whole memory (540 bytes, read by the GamePad) through a file
+		if (CafeSystem::IsTitleRunning())
+		{
+			wupstream_nfc_t tag;
+			if (wupstream_nfc(pad, &tag) == 1 && tag.change != lastNfc)
+			{
+				lastNfc = tag.change;
+				if (tag.whole && tag.len >= 540)
+				{
+					const fs::path file = fs::temp_directory_path() / "cemu_gamepad_nfc.bin";
+					std::ofstream(file, std::ios::binary | std::ios::trunc).write((const char*)tag.data, tag.len);
+					uint32 nfcError = 0;
+					const bool ok = nfc::TouchTagFromFile(file, &nfcError);
+					cemuLog_log(LogType::Force, "Wii U GamePad: NFC tag put down ({} bytes): {}", tag.len, ok ? "touched" : fmt::format("not taken (error {})", nfcError));
+				}
+				else
+					cemuLog_log(LogType::Force, "Wii U GamePad: NFC tag put down, not an amiibo (type {}, {} bytes)", tag.protocol, tag.len);
+			}
+		}
 		bool save;
 		{
 			std::scoped_lock lock(m_stateMutex);
@@ -290,6 +345,7 @@ void WiiUGamePadLink::StreamThread()
 	std::vector<uint8> frame;
 	uint32 frameWidth = 0, frameHeight = 0, framePitch = 0;
 	PixelFormat frameFormat = PixelFormat::RGBA8;
+	Transfer frameTransfer = Transfer::None;
 	// WIIU_GAMEPAD_DEBUG=1: what went to the GamePad and came from it, every five seconds
 	const bool debug = getenv("WIIU_GAMEPAD_DEBUG") != nullptr;
 	const std::vector<std::vector<uint8>> testCamera = LoadTestCamera();
@@ -434,9 +490,10 @@ void WiiUGamePadLink::StreamThread()
 				frameHeight = m_frameHeight;
 				framePitch = m_framePitch;
 				frameFormat = m_frameFormat;
+				frameTransfer = m_frameTransfer;
 				m_frameFresh = false;
 			}
-			Compose(canvas, frame, frameWidth, frameHeight, framePitch, frameFormat);
+			Compose(canvas, frame, frameWidth, frameHeight, framePitch, frameFormat, frameTransfer);
 			statPictures++;
 			if (wupstream_frame(pad, canvas.data(), kWidth * 4, WUPSTREAM_RGBA) != 0)
 				break;

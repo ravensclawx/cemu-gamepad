@@ -56,11 +56,19 @@ class WiiUGamePadLink : public Singleton<WiiUGamePadLink>
 		RGBA8,
 		RGB10A2,
 	};
+	// what Cemu's own output does to the picture between its buffer and the screen (RendererOuputShader): a game whose
+	// scan buffer is sRGB has its linear picture encoded; an sRGB picture in a plain scan buffer is decoded
+	enum class Transfer
+	{
+		None,
+		EncodeSRGB,
+		DecodeSRGB,
+	};
 	bool WantsFrames() const
 	{
 		return m_connected.load();
 	}
-	void PushFrame(const uint8* pixels, uint32 width, uint32 height, uint32 pitch, PixelFormat format);
+	void PushFrame(const uint8* pixels, uint32 width, uint32 height, uint32 pitch, PixelFormat format, Transfer transfer = Transfer::None);
 
 	// sound: 48 kHz, 16-bit stereo
 	void PushAudio(const sint16* samples, uint32 frames);
@@ -92,7 +100,7 @@ class WiiUGamePadLink : public Singleton<WiiUGamePadLink>
 	void StreamThread();
 	void InputThread(struct wupstream* pad);
 	void DrawSplash(std::vector<uint32>& canvas);
-	void Compose(std::vector<uint32>& canvas, const std::vector<uint8>& frame, uint32 width, uint32 height, uint32 pitch, PixelFormat format);
+	void Compose(std::vector<uint32>& canvas, const std::vector<uint8>& frame, uint32 width, uint32 height, uint32 pitch, PixelFormat format, Transfer transfer);
 	void SaveCalibration();
 
 	std::thread m_streamThread;
@@ -111,6 +119,7 @@ class WiiUGamePadLink : public Singleton<WiiUGamePadLink>
 	std::vector<uint8> m_frame;
 	uint32 m_frameWidth = 0, m_frameHeight = 0, m_framePitch = 0;
 	PixelFormat m_frameFormat = PixelFormat::RGBA8;
+	Transfer m_frameTransfer = Transfer::None;
 	bool m_frameFresh = false;
 
 	std::mutex m_audioMutex;
