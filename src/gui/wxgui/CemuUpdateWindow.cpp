@@ -191,6 +191,7 @@ static std::string GetPlatformUpdateIdentifier()
 // returns true if update is available and sets output parameters
 bool CemuUpdateWindow::QueryUpdateInfo(std::string& downloadUrlOut, std::string& changelogUrlOut, std::array<uint8, 32>& fileSha256Out)
 {
+	return false; // (cemu-gamepad: an update would be the official Cemu, without the GamePad)
 	std::string rdString = GenerateSecureRandomString();
 	if (rdString.empty())
 		return false;

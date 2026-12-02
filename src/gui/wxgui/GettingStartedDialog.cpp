@@ -172,11 +172,7 @@ wxPanel* GettingStartedDialog::CreatePage2()
 
 		m_page2.updateCheckbox = new wxCheckBox(sizer->GetStaticBox(), wxID_ANY, _("Automatically check for updates"));
 		option_sizer->Add(m_page2.updateCheckbox, 0, wxALL, 5);
-#if BOOST_OS_LINUX 
-		if (!std::getenv("APPIMAGE")) {
-			m_page2.updateCheckbox->Disable();
-		} 
-#endif
+		m_page2.updateCheckbox->Disable(); // (cemu-gamepad: an update would be the official Cemu, without the GamePad)
 		sizer->Add(option_sizer, 1, wxEXPAND, 5);
 		page2_sizer->Add(sizer, 0, wxALL | wxEXPAND, 5);
 	}

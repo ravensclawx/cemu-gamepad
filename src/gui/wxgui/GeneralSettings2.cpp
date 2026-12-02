@@ -266,13 +266,8 @@ wxPanel* GeneralSettings2::AddGeneralPage(wxNotebook* notebook)
 			m_receive_untested_releases = new wxCheckBox(box, wxID_ANY, _("Receive untested updates"));
 			m_receive_untested_releases->SetToolTip(_("When checking for updates, include brand new and untested releases. These may contain bugs!"));
 			third_row->Add(m_receive_untested_releases, 0, botflag, 5);
-#if BOOST_OS_LINUX
-			if (!std::getenv("APPIMAGE")) {
-				m_auto_update->Disable();
-			}
-#elif BOOST_OS_BSD // BSD users must update from source so disable auto updates
-			m_auto_update->Disable();
-#endif
+			m_auto_update->Disable(); // (cemu-gamepad: an update would be the official Cemu, without the GamePad)
+			m_receive_untested_releases->Disable();
 
 			box_sizer->Add(third_row, 0, wxEXPAND, 5);
 		}
