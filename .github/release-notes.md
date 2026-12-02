@@ -1,6 +1,6 @@
 **Cemu with the real Wii U GamePad as the emulated GamePad.** Its screen, sound, buttons and sticks, touch screen, motion, rumble, microphone, camera and NFC, over Wi-Fi. No Wii U needed.
 
-**New:** connects to **Stream**, built into the Homebrew Menu. There is no Cemu app to install on the GamePad any more; delete the old one.
+**New:** connects when a game starts, and the GamePad goes back to **Stream** when the game ends. If you still have the old Cemu app on the GamePad, delete it.
 
 1. On the GamePad, with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.8 or later: press **-** for **Stream**.
 2. On your computer, on the same network: download Cemu below and open it. If Windows asks about networks, choose **Allow**.
