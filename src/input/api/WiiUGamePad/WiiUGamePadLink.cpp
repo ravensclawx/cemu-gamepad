@@ -1,11 +1,9 @@
 #include "input/api/WiiUGamePad/WiiUGamePadLink.h"
-#include "input/api/WiiUGamePad/WiiUGamePadSplash.h"
 #include "Cafe/CafeSystem.h"
 #include "config/CemuConfig.h"
 #include "Cafe/OS/libs/nfc/nfc.h"
 
 #include <wupstream.h>
-#include <png.h>
 
 namespace
 {
@@ -199,28 +197,6 @@ bool WiiUGamePadLink::GetCameraPicture(std::vector<uint8>& nv12, uint32& width, 
 	return true;
 }
 
-// Cemu's picture while no game runs (WiiUGamePadSplash.h: the logo and what to do)
-void WiiUGamePadLink::DrawSplash(std::vector<uint32>& canvas)
-{
-	static std::vector<uint32> s_splash;
-	if (s_splash.empty())
-	{
-		png_image image{};
-		image.version = PNG_IMAGE_VERSION;
-		if (png_image_begin_read_from_memory(&image, g_wiiUGamePadSplashPng, sizeof(g_wiiUGamePadSplashPng)) && image.width == kWidth && image.height == kHeight)
-		{
-			image.format = PNG_FORMAT_RGBA;
-			s_splash.resize(kWidth * kHeight);
-			if (!png_image_finish_read(&image, nullptr, s_splash.data(), 0, nullptr))
-				s_splash.clear();
-		}
-		png_image_free(&image);
-		if (s_splash.empty())
-			s_splash.assign(kWidth * kHeight, 0xFF000000u);
-	}
-	canvas = s_splash;
-}
-
 // the emulated GamePad's picture on the GamePad: as large as fits, its shape kept (a GamePad screen is 854x480 already)
 void WiiUGamePadLink::Compose(std::vector<uint32>& canvas, const std::vector<uint8>& frame, uint32 w, uint32 h, uint32 pitch, PixelFormat format, Transfer transfer)
 {
@@ -304,7 +280,7 @@ void WiiUGamePadLink::InputThread(wupstream* pad)
 				m_state.motion = m_motion.GetSample();
 			}
 		}
-		// NFC: the GamePad's own reader, while a game runs. A tag put down is touched to the game as Cemu's "Scan NFC
+		// NFC: the GamePad's own reader. A tag put down is touched to the game as Cemu's "Scan NFC
 		// tag from file" does it: an amiibo's whole memory (540 bytes, read by the GamePad) through a file
 		if (CafeSystem::IsTitleRunning())
 		{
@@ -355,6 +331,12 @@ void WiiUGamePadLink::StreamThread()
 
 	while (!m_quit)
 	{
+		// only while a game runs: without one the GamePad stays on its Stream screen
+		if (!CafeSystem::IsTitleRunning())
+		{
+			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+			continue;
+		}
 		// Stream on a GamePad on this network, announcing itself (once a second): up to a second for that,
 		// then about a third of a second to find its screen's refresh (64 of its reports)
 		wupstream* pad = wupstream_open(nullptr, 2500, "Cemu");
@@ -377,15 +359,13 @@ void WiiUGamePadLink::StreamThread()
 		m_connectionCount++;
 		std::thread input(&WiiUGamePadLink::InputThread, this, pad);
 
-		// a first picture at once: the GamePad leaves its waiting screen as soon as it is paired
-		bool splashShown = !CafeSystem::IsTitleRunning();
-		if (splashShown)
-			DrawSplash(canvas);
+		// black until the game's first picture
+		std::fill(canvas.begin(), canvas.end(), 0xFF000000u);
 		if (wupstream_frame(pad, canvas.data(), kWidth * 4, WUPSTREAM_RGBA) != 0)
 			m_connected = false;
 
 		bool rumbling = false, listening = false;
-		while (m_connected && !m_quit)
+		while (m_connected && !m_quit && CafeSystem::IsTitleRunning())
 		{
 			if (debug && std::chrono::steady_clock::now() - statTime > std::chrono::seconds(5))
 			{
@@ -462,21 +442,6 @@ void WiiUGamePadLink::StreamThread()
 				wupstream_audio(pad, audio.data(), (int)audio.size() / 2);
 				statSound += audio.size() / 2;
 			}
-
-			// no game: Cemu's picture, drawn once (the GamePad keeps it)
-			if (!CafeSystem::IsTitleRunning())
-			{
-				if (!splashShown)
-				{
-					DrawSplash(canvas);
-					splashShown = true;
-					if (wupstream_frame(pad, canvas.data(), kWidth * 4, WUPSTREAM_RGBA) != 0)
-						break;
-				}
-				std::this_thread::sleep_for(std::chrono::milliseconds(8));
-				continue;
-			}
-			splashShown = false;
 
 			// the next picture; while there is none (paused, loading) the GamePad keeps the last one
 			{

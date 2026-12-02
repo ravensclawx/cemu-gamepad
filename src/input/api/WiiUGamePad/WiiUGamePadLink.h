@@ -99,7 +99,6 @@ class WiiUGamePadLink : public Singleton<WiiUGamePadLink>
   private:
 	void StreamThread();
 	void InputThread(struct wupstream* pad);
-	void DrawSplash(std::vector<uint32>& canvas);
 	void Compose(std::vector<uint32>& canvas, const std::vector<uint8>& frame, uint32 width, uint32 height, uint32 pitch, PixelFormat format, Transfer transfer);
 	void SaveCalibration();
 

@@ -29,7 +29,6 @@ add_library(CemuInput
 	api/WiiUGamePad/WiiUGamePadLink.h
 	api/WiiUGamePad/WiiUGamePadMotion.cpp
 	api/WiiUGamePad/WiiUGamePadMotion.h
-	api/WiiUGamePad/WiiUGamePadSplash.h
 	emulated/ProController.cpp
 	emulated/EmulatedController.h
 	emulated/EmulatedController.cpp
@@ -115,7 +114,6 @@ target_link_libraries(CemuInput PRIVATE
 	CemuGui
 	wupstream # the real Wii U GamePad (api/WiiUGamePad)
 	ih264d # (its camera)
-	PNG::PNG
 )
 
 if (ENABLE_BLUEZ)
