@@ -1,6 +1,6 @@
 name: Release
 
-# A version tag (v2.6-wup1: Cemu 2.6, the first wup-cemu of it) builds wup-cemu for Windows, macOS and Linux, as
+# A version tag (v2.6-wup1: Cemu 2.6, the first wup-cemu of it) builds wup-cemu for Windows and Linux, as
 # Cemu's own releases are built (build.yml), and publishes them as a release: the files people download.
 on:
   push:
@@ -59,15 +59,9 @@ jobs:
           rm -r "wup-cemu-$T"
           inst=$(find builds/cemu-installer-windows-x64 -name '*.exe' | head -1)
           [ -n "$inst" ] && cp "$inst" "release-files/wup-cemu-$T-Windows-x64-installer.exe"
-          # macOS: the disk images (Apple silicon and Intel)
-          for a in arm64 x86_64; do
-            [ -f "builds/cemu-bin-macos-$a/Cemu.dmg" ] && cp "builds/cemu-bin-macos-$a/Cemu.dmg" "release-files/wup-cemu-$T-macOS-$a.dmg"
-          done
-          # Linux: the AppImages
-          for a in x64 arm; do
-            img=$(find "builds/cemu-appimage-$a" -name '*.AppImage' 2>/dev/null | head -1)
-            [ -n "$img" ] && cp "$img" "release-files/wup-cemu-$T-Linux-$a.AppImage"
-          done
+          # Linux: the AppImage
+          img=$(find builds/cemu-appimage-x64 -name '*.AppImage' 2>/dev/null | head -1)
+          [ -n "$img" ] && cp "$img" "release-files/wup-cemu-$T-Linux-x64.AppImage"
           ls -la release-files
 
       - name: Publish the release

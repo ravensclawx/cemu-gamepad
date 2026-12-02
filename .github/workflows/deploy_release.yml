@@ -98,11 +98,6 @@ jobs:
           name: cemu-installer-windows-x64
           path: cemu-installer-windows-x64
 
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: cemu-bin-macos*
-          path: cemu-macos
-
       - name: Initialize
         run: |
           mkdir upload
@@ -145,14 +140,6 @@ jobs:
           zip -9 -r upload/cemu-${{ env.CEMU_VERSION }}-ubuntu-22.04-x64.zip ${{ env.CEMU_FOLDER_NAME }}
           rm -r ./${{ env.CEMU_FOLDER_NAME }}
           
-      - name: Create release from macos-bin
-        run: |
-          cd cemu-macos
-          for bin_dir in cemu-bin-macos-*; do
-            arch="${bin_dir##cemu-bin-macos-}"
-            cp $bin_dir/Cemu.dmg ../upload/cemu-${{ env.CEMU_VERSION }}-macos-12-$arch.dmg
-          done
-
       - name: Create release
         run: |
           wget -O ghr.tar.gz https://github.com/tcnksm/ghr/releases/download/v0.15.0/ghr_v0.15.0_linux_amd64.tar.gz

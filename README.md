@@ -7,7 +7,7 @@ The emulated GamePad's screen and sound go to a Wii U GamePad running
 the game: its buttons and sticks, the touch screen, motion (accelerometer and gyroscope), rumble, the microphone and
 the camera. Home goes back to the Homebrew Menu.
 
-- **Download:** [Releases](https://github.com/ravensclawx/wup-cemu/releases): Windows, macOS, Linux.
+- **Download:** [Releases](https://github.com/ravensclawx/wup-cemu/releases): Windows, Linux.
 - **On the GamePad:** get **Cemu** from the Homebrew Menu's App Store (+) and open it. The two find each other on the
   network by themselves, and pair only with each other.
 - **Controls:** when the GamePad connects it becomes player 1's GamePad if the input settings have none set up;
