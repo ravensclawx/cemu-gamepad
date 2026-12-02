@@ -1,5 +1,5 @@
-# libwupstream (wup-homebrew's WUP Stream, as wup-melonds carries it): the real Wii U GamePad over Wi-Fi, running
-# wup-homebrew and WUP Stream. H.264 for the GamePad's decoder with x264 and its patch
+# libwupstream (wup-homebrew's, copied by its tools/vendor.py): the real Wii U GamePad over Wi-Fi, running
+# wup-homebrew. H.264 for the GamePad's decoder with x264 and its patch
 # (dependencies/vcpkg_overlay_ports/x264).
 add_library(wupstream STATIC wupstream.c wupstream.h)
 target_include_directories(wupstream PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")

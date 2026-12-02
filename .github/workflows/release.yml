@@ -3,9 +3,7 @@ name: Release
 # A version tag (v2.6-wup1: Cemu 2.6, the first wup-cemu of it) builds wup-cemu for Windows and Linux, as
 # Cemu's own releases are built (build.yml), and publishes them as a release: the files people download.
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write

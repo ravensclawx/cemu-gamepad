@@ -355,7 +355,7 @@ void WiiUGamePadLink::StreamThread()
 
 	while (!m_quit)
 	{
-		// WUP Stream on a GamePad on this network, announcing itself (once a second): up to a second for that,
+		// Stream on a GamePad on this network, announcing itself (once a second): up to a second for that,
 		// then about a third of a second to find its screen's refresh (64 of its reports)
 		wupstream* pad = wupstream_open(nullptr, 2500, "Cemu");
 		if (!pad)

@@ -1,17 +1,15 @@
-**Cemu with the real Wii U GamePad as the emulated GamePad.** Its screen, its sound, its buttons and sticks, the touch screen, motion, rumble, the microphone, the camera and now **NFC**: over Wi-Fi, no Wii U needed.
+**Cemu with the real Wii U GamePad as the emulated GamePad.** Its screen, sound, buttons and sticks, touch screen, motion, rumble, microphone, camera and NFC, over Wi-Fi. No Wii U needed.
 
-**New in this release:**
-- **amiibo:** put an amiibo on the GamePad's NFC touchpoint and the game sees it, as with a real Wii U. Needs wup-homebrew 2.2 and the Cemu app 1.1 from the App Store.
-- **The GamePad's picture is no longer too dark** in games that send it as sRGB (Super Mario Maker, for one).
+**New:** connects to **Stream**, built into the Homebrew Menu. There is no Cemu app to install on the GamePad any more; delete the old one.
 
-1. On the GamePad (with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.2 or later for amiibo): get **WUP Stream** from the Homebrew Menu's App Store (+) and open it.
-2. On your computer, on the same network: download wup-cemu below for your system and open it. The two find each other by themselves.
+1. On the GamePad, with [wup-homebrew](https://github.com/ravensclawx/wup-homebrew) 2.8 or later: press **-** for **Stream**.
+2. On your computer, on the same network: download Cemu below and open it. If Windows asks about networks, choose **Allow**.
 3. Load a game. The GamePad's screen and sound are on the GamePad; play with it as on a Wii U.
 
 | System | File |
 |---|---|
-| Windows | `wup-cemu-…-Windows-x64.zip` (unzip and run `Cemu.exe`), or the installer |
-| Linux | `wup-cemu-…-Linux-x64.AppImage`: make it executable and run it |
+| Windows | `Cemu-2.6-GamePad-Windows-x64.zip` (unzip and run `Cemu.exe`), or the installer |
+| Linux | `Cemu-2.6-GamePad-Linux-x64.AppImage`: make it executable and run it |
 
 When the GamePad connects it becomes player 1's GamePad if Input settings has none set up (otherwise add it there: API **WiiUGamePad**). General settings › Audio: **Wii U GamePad** is the Gamepad's sound device and the microphone. Turn the GamePad around in all directions for a few seconds once: its gyroscope calibrates itself. Home on the GamePad goes back to the Homebrew Menu; TV shows the GamePad's screen on the computer while held.
 

@@ -8,7 +8,7 @@ the game: its buttons and sticks, the touch screen, motion (accelerometer and gy
 the camera. Home goes back to the Homebrew Menu.
 
 - **Download:** [Releases](https://github.com/ravensclawx/wup-cemu/releases): Windows, Linux.
-- **On the GamePad:** get **WUP Stream** from the Homebrew Menu's App Store (+) and open it. The two find each other on the
+- **On the GamePad:** press **-** in the Homebrew Menu (2.8 or later) for **Stream**. The two find each other on the
   network by themselves.
 - **Controls:** when the GamePad connects it becomes player 1's GamePad if the input settings have none set up;
   otherwise add it in Input settings (API **WiiUGamePad**: every button maps itself). TV shows the GamePad's screen
