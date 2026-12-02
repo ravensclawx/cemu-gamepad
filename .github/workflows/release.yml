@@ -1,6 +1,6 @@
 name: Release
 
-# A version tag (v2.6-wup1: Cemu 2.6, the first wup-cemu of it) builds wup-cemu for Windows and Linux, as
+# A version tag (v2.6-wup1: Cemu 2.6, the first cemu-gamepad of it) builds cemu-gamepad for Windows and Linux, as
 # Cemu's own releases are built (build.yml), and publishes them as a release: the files people download.
 on:
   workflow_dispatch:
@@ -51,15 +51,15 @@ jobs:
           CEMU="${{ needs.version.outputs.major }}.${{ needs.version.outputs.minor }}"
           mkdir -p release-files
           # Windows: Cemu.exe with Cemu's files beside it (bin/), as Cemu's own zip; and its installer
-          cp -R bin "wup-cemu-$T"
-          cp builds/cemu-bin-windows-x64/Cemu.exe "wup-cemu-$T/Cemu.exe"
-          zip -9 -q -r "release-files/wup-cemu-$T-Windows-x64.zip" "wup-cemu-$T"
-          rm -r "wup-cemu-$T"
+          cp -R bin "cemu-gamepad-$T"
+          cp builds/cemu-bin-windows-x64/Cemu.exe "cemu-gamepad-$T/Cemu.exe"
+          zip -9 -q -r "release-files/cemu-gamepad-$T-Windows-x64.zip" "cemu-gamepad-$T"
+          rm -r "cemu-gamepad-$T"
           inst=$(find builds/cemu-installer-windows-x64 -name '*.exe' | head -1)
-          [ -n "$inst" ] && cp "$inst" "release-files/wup-cemu-$T-Windows-x64-installer.exe"
+          [ -n "$inst" ] && cp "$inst" "release-files/cemu-gamepad-$T-Windows-x64-installer.exe"
           # Linux: the AppImage
           img=$(find builds/cemu-appimage-x64 -name '*.AppImage' 2>/dev/null | head -1)
-          [ -n "$img" ] && cp "$img" "release-files/wup-cemu-$T-Linux-x64.AppImage"
+          [ -n "$img" ] && cp "$img" "release-files/cemu-gamepad-$T-Linux-x64.AppImage"
           ls -la release-files
 
       - name: Publish the release
@@ -67,4 +67,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          gh release create "${GITHUB_REF_NAME}" release-files/* --title "wup-cemu ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+          gh release create "${GITHUB_REF_NAME}" release-files/* --title "cemu-gamepad ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md

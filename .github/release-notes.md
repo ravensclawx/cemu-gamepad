@@ -13,4 +13,4 @@
 
 When the GamePad connects it becomes player 1's GamePad if Input settings has none set up (otherwise add it there: API **WiiUGamePad**). General settings › Audio: **Wii U GamePad** is the Gamepad's sound device and the microphone. Turn the GamePad around in all directions for a few seconds once: its gyroscope calibrates itself. Home on the GamePad goes back to the Homebrew Menu; TV shows the GamePad's screen on the computer while held.
 
-Based on Cemu (MPL-2.0). wup-cemu is not made by the Cemu team; bugs with the GamePad belong here, not with them.
+Based on Cemu (MPL-2.0). cemu-gamepad is not made by the Cemu team; bugs with the GamePad belong here, not with them.
