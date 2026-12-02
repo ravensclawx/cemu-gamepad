@@ -8,8 +8,8 @@ the game: its buttons and sticks, the touch screen, motion (accelerometer and gy
 the camera. Home goes back to the Homebrew Menu.
 
 - **Download:** [Releases](https://github.com/ravensclawx/wup-cemu/releases): Windows, Linux.
-- **On the GamePad:** get **Cemu** from the Homebrew Menu's App Store (+) and open it. The two find each other on the
-  network by themselves, and pair only with each other.
+- **On the GamePad:** get **WUP Stream** from the Homebrew Menu's App Store (+) and open it. The two find each other on the
+  network by themselves.
 - **Controls:** when the GamePad connects it becomes player 1's GamePad if the input settings have none set up;
   otherwise add it in Input settings (API **WiiUGamePad**: every button maps itself). TV shows the GamePad's screen
   on the computer while held.
@@ -22,8 +22,7 @@ the camera. Home goes back to the Homebrew Menu.
 How it is made: `src/input/api/WiiUGamePad` (the link to the GamePad, its controls, motion and camera decoder),
 `src/Cafe/HW/Latte/Core/LatteWiiUGamePad.cpp` (the GamePad's picture, read back from the GPU with Vulkan, OpenGL or
 Metal), `src/audio/WiiUGamePad*` (its speakers and microphone), `dependencies/wupstream` (the stream: H.264 for the
-GamePad's decoder with x264, from `dependencies/vcpkg_overlay_ports/x264`), `gamepad/` (the GamePad app, and
-`gamepad/test`, a Wii U program that shows what the emulated GamePad gets). This is a fork of Cemu, not made by the
+GamePad's decoder with x264, from `dependencies/vcpkg_overlay_ports/x264`), `gamepad/test` (a Wii U program that shows what the emulated GamePad gets). This is a fork of Cemu, not made by the
 Cemu team: bugs with the GamePad belong here.
 
 Not yet: graphic packs that change the GamePad's resolution (set it back to 854x480 to see the picture on the GamePad).

@@ -9,7 +9,6 @@
 
 namespace
 {
-	constexpr const char* kTag = "CEMU";		 // Cemu's GamePad app (gamepad/app.h)
 	constexpr uint32 kMicKeep = 48000;			 // samples of the microphone kept for a reader (a second)
 	constexpr uint32 kAudioKeep = 48000 / 4 * 2; // more than a quarter of a second behind: dropped
 	constexpr float kStickRange = 1100.0f;		 // the sticks at full tilt (measured)
@@ -200,7 +199,7 @@ bool WiiUGamePadLink::GetCameraPicture(std::vector<uint8>& nv12, uint32& width, 
 	return true;
 }
 
-// Cemu's picture while no game runs (WiiUGamePadSplash.h: the logo and what to do, as the GamePad app's own)
+// Cemu's picture while no game runs (WiiUGamePadSplash.h: the logo and what to do)
 void WiiUGamePadLink::DrawSplash(std::vector<uint32>& canvas)
 {
 	static std::vector<uint32> s_splash;
@@ -356,9 +355,9 @@ void WiiUGamePadLink::StreamThread()
 
 	while (!m_quit)
 	{
-		// Cemu's GamePad app on a GamePad on this network, announcing itself (once a second): up to a second for that,
+		// WUP Stream on a GamePad on this network, announcing itself (once a second): up to a second for that,
 		// then about a third of a second to find its screen's refresh (64 of its reports)
-		wupstream* pad = wupstream_open_app(nullptr, 2500, kTag);
+		wupstream* pad = wupstream_open(nullptr, 2500, "Cemu");
 		if (!pad)
 			continue;
 		cemuLog_log(LogType::Force, "Wii U GamePad: connected");

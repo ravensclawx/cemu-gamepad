@@ -4,11 +4,11 @@
 #include "input/api/WiiUGamePad/WiiUGamePadCamera.h"
 #include "util/helpers/Singleton.h"
 
-// The real Wii U GamePad, over Wi-Fi: a GamePad running wup-homebrew (github.com/ravensclawx/wup-homebrew) and Cemu's
-// GamePad app (gamepad/ in this repository) is Cemu's GamePad. Its screen shows the emulated GamePad's (Latte: DRC
+// The real Wii U GamePad, over Wi-Fi: a GamePad running wup-homebrew (github.com/ravensclawx/wup-homebrew) and WUP
+// Stream (github.com/ravensclawx/wup-stream) is Cemu's GamePad. Its screen shows the emulated GamePad's (Latte: DRC
 // capture), its speakers play the GamePad's sound (audio: WiiUGamePadAPI), and its buttons, sticks, touch screen,
 // motion sensors (WiiUGamePadController), microphone (WiiUGamePadInputAPI) and camera (camera library) are the
-// emulated GamePad's. It pairs with Cemu alone ("CEMU": dependencies/wupstream).
+// emulated GamePad's (dependencies/wupstream: WUP Stream's library, copied by its tools/vendor.py).
 //
 // A thread of its own looks for the GamePad on the local network, a second at a time, and once found streams to it;
 // another reads its controls. Everyone else hands over what they make and reads what came, without waiting.
