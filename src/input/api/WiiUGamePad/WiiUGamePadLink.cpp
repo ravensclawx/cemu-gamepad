@@ -54,12 +54,13 @@ namespace
 		return r | g << 8 | b << 16 | 0xFF000000u;
 	}
 
-	// the sRGB transfer function (IEC 61966-2-1), as Cemu's output shader applies it, as tables: 8-bit and 10-bit
-	// components in, 8-bit out
+	// the sRGB transfer function (IEC 61966-2-1), as Cemu's output shader applies it, as tables: 8-bit, 10-bit
+	// and 11-bit float components in, 8-bit out
 	struct TransferTables
 	{
 		uint8 from8[256];
 		uint8 from10[1024];
+		uint8 from11f[2048]; // 5 bits of exponent, 6 of mantissa
 	};
 	const TransferTables& GetTransferTables(WiiUGamePadLink::Transfer t)
 	{
@@ -75,6 +76,12 @@ namespace
 					tables[k].from8[i] = (uint8)std::clamp((int)std::lround(f(i / 255.0) * 255.0), 0, 255);
 				for (int i = 0; i < 1024; i++)
 					tables[k].from10[i] = (uint8)std::clamp((int)std::lround(f(i / 1023.0) * 255.0), 0, 255);
+				for (int i = 0; i < 2048; i++)
+				{
+					const int e = i >> 6, m = i & 0x3F;
+					const double v = e == 0 ? std::ldexp(m, -20) : std::ldexp(64 + m, e - 21);
+					tables[k].from11f[i] = (uint8)std::lround(f(std::min(v, 1.0)) * 255.0);
+				}
 			}
 		});
 		return tables[(int)t];
@@ -205,6 +212,8 @@ void WiiUGamePadLink::Compose(std::vector<uint32>& canvas, const std::vector<uin
 	const TransferTables& t = GetTransferTables(transfer);
 	auto pixel = [&](uint32 x, uint32 y) -> uint32 {
 		const uint32 p = *(const uint32*)(frame.data() + (size_t)y * pitch + x * 4);
+		if (format == PixelFormat::RG11B10F) // (blue has a bit of mantissa less)
+			return t.from11f[p & 0x7FF] | (uint32)t.from11f[(p >> 11) & 0x7FF] << 8 | (uint32)t.from11f[(p >> 22) << 1] << 16 | 0xFF000000u;
 		if (plain)
 			return tenBit ? Rgb10a2ToRgba8(p) : (p | 0xFF000000u);
 		if (tenBit)
@@ -216,7 +225,7 @@ void WiiUGamePadLink::Compose(std::vector<uint32>& canvas, const std::vector<uin
 		for (uint32 y = 0; y < kHeight; y++)
 		{
 			uint32* out = &canvas[y * kWidth];
-			if (!tenBit && plain)
+			if (format == PixelFormat::RGBA8 && plain)
 			{
 				memcpy(out, frame.data() + (size_t)y * pitch, kWidth * 4);
 				continue;

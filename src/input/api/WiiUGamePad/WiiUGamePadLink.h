@@ -55,6 +55,7 @@ class WiiUGamePadLink : public Singleton<WiiUGamePadLink>
 	{
 		RGBA8,
 		RGB10A2,
+		RG11B10F,
 	};
 	// what Cemu's own output does to the picture between its buffer and the screen (RendererOuputShader): a game whose
 	// scan buffer is sRGB has its linear picture encoded; an sRGB picture in a plain scan buffer is decoded

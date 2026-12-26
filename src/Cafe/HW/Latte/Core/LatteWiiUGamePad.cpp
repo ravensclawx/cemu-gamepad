@@ -56,6 +56,9 @@ void LatteWiiUGamePad_CaptureDRC(LatteTextureView* textureView)
 	case Latte::E_GX2SURFFMT::R10_G10_B10_A2_UNORM:
 		format = WiiUGamePadLink::PixelFormat::RGB10A2;
 		break;
+	case Latte::E_GX2SURFFMT::R11_G11_B10_FLOAT:
+		format = WiiUGamePadLink::PixelFormat::RG11B10F;
+		break;
 	default:
 	{
 		static bool s_logged = false;
